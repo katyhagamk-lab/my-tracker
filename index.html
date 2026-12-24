@@ -803,6 +803,11 @@ html[data-v=b2]{--c-sub:#F2B646;--c-x:#C3CADC}
 .tcbot .linkbtn{color:var(--soft);font-size:14px;margin-right:4px}
 .tcbot .pillbtn.mini{background:var(--ink);color:#fff;box-shadow:none}
 .tcbot .pillbtn.mini.lt{background:rgba(120,135,180,.16);color:var(--ink)}
+.eye{width:40px;height:40px;margin-right:-10px;border-radius:50%;display:grid;place-items:center;color:var(--soft);flex:none}
+.eye svg.i{width:21px;height:21px}
+.eye .sl{display:none}
+.eye[aria-pressed=true]{color:var(--ink)}
+.eye[aria-pressed=true] .sl{display:block}
 </style>
 </head>
 <body>
@@ -902,7 +907,7 @@ html[data-v=b2]{--c-sub:#F2B646;--c-x:#C3CADC}
   <form id="authForm" autocomplete="on">
     <label class="fld" id="authNameRow" hidden><input id="authName" name="name" placeholder="Как вас зовут" autocomplete="given-name" aria-label="Имя"></label>
     <label class="fld"><input id="authLogin" name="username" placeholder="Логин" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="Логин"></label>
-    <label class="fld"><input id="authPass" name="password" type="password" placeholder="Пароль" autocomplete="current-password" aria-label="Пароль"><button type="button" class="linkbtn" id="authEye" style="color:var(--soft);font-size:13px">показать</button></label>
+    <label class="fld"><input id="authPass" name="password" type="password" placeholder="Пароль" autocomplete="current-password" aria-label="Пароль"><button type="button" class="eye" id="authEye" aria-label="Показать пароль" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 4l16 16"/></svg></button></label>
     <div class="line" style="padding:10px 6px"><span>Не выходить на этом устройстве<small>Пароль не придётся вводить каждый раз</small></span><button type="button" class="tgl" role="switch" aria-checked="true" aria-label="Не выходить на этом устройстве" id="authStay"><i></i></button></div>
     <p class="over" id="authErr" role="alert" hidden></p>
     <button class="bigbtn" id="authGo">Войти</button>
@@ -1133,12 +1138,12 @@ async function pwHash(pw,salt){const b=await crypto.subtle.digest('SHA-256',new 
   $('#authChil').innerHTML=chil('happy');
   const setMode=m=>{mode=m;$$('#authSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.am===m));$('#authNameRow').hidden=m==='in';$('#authGo').textContent=m==='in'?'Войти':'Создать аккаунт';$('#authPass').autocomplete=m==='in'?'current-password':'new-password';err('')};
   $('#authSeg').onclick=e=>{const b=e.target.closest('[data-am]');if(b)setMode(b.dataset.am)};
-  $('#authEye').onclick=()=>{const p=$('#authPass'),sh=p.type==='password';p.type=sh?'text':'password';$('#authEye').textContent=sh?'скрыть':'показать'};
+  $('#authEye').onclick=()=>{const p=$('#authPass'),sh=p.type==='password';p.type=sh?'text':'password';$('#authEye').setAttribute('aria-pressed',sh);$('#authEye').setAttribute('aria-label',sh?'Скрыть пароль':'Показать пароль')};
   $('#authStay').onclick=e=>{stay=!stay;e.currentTarget.setAttribute('aria-checked',stay)};
   $('#authForm').onsubmit=async e=>{e.preventDefault();const login=$('#authLogin').value.trim().toLowerCase(),pw=$('#authPass').value,name=$('#authName').value.trim();
     if(!login)return err('Впишите логин');if(!pw)return err('Впишите пароль');
     if(!crypto.subtle)return err('Вход работает только по защищённому адресу (https)');
-    if(mode==='up'){if(!/^[a-zа-яё0-9._-]{3,24}$/.test(login))return err('Логин: от 3 до 24 букв или цифр, без пробелов');if(pw.length<6)return err('Пароль: не короче 6 знаков');if(ACCS[login])return err('Такой логин уже занят. Попробуйте войти');
+    if(mode==='up'){if(login.length<3||login.length>64||/\s/.test(login))return err('Логин: от 3 знаков, без пробелов. Подойдёт имя или почта');if(pw.length<6)return err('Пароль: не короче 6 знаков');if(ACCS[login])return err('Такой логин уже занят. Попробуйте войти');
       const salt=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16)).join('');ACCS[login]={name:name||login,salt,hash:await pwHash(pw,salt)};localStorage.setItem('accounts',JSON.stringify(ACCS));localStorage.setItem(`u:${login}:prefs`,JSON.stringify({name:name||login}));localStorage.setItem(`u:${login}:tour`,'1')}
     else{const a=ACCS[login];if(!a||a.hash!==await pwHash(pw,a.salt))return err('Логин или пароль не подходят')}
     (stay?localStorage:sessionStorage).setItem('session',login);location.href=location.pathname+'?v='+(QS.get('v')||'b2')};
