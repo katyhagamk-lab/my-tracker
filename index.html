@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<script>/* телефоны уже 440 точек показывают тот же макет целиком, просто мельче */(function(){var w=Math.min(screen.width,screen.height);if(w>0&&w<440)document.querySelector("meta[name=viewport]").content="width=440, maximum-scale=1, viewport-fit=cover"})()</script>
+<script>/* телефоны уже 440 точек показывают тот же макет целиком, просто мельче */(function(){var w=Math.min(screen.width,screen.height);if(w>0&&w<440){var k=(w/440).toFixed(4);document.querySelector("meta[name=viewport]").content="width=440, initial-scale="+k+", minimum-scale="+k+", maximum-scale="+k+", user-scalable=no, viewport-fit=cover";document.documentElement.classList.add("narrow")}})()</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Мой трекер</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -826,6 +826,8 @@ button,a,[role=button]{touch-action:manipulation}
   .phone.kb .tabs{display:none}
   .auth{padding-top:calc(var(--sat) + 14px);padding-bottom:calc(var(--sab) + 8px)}
 }
+/* на узких телефонах макет уменьшен, поэтому текст в полях крупнее: иначе айфон сам приближает экран при вводе */
+html.narrow .fld:not(.big) input,html.narrow .qadd input,html.narrow .nmin,html.narrow .vo input,html.narrow .heard input{font-size:18px}
 /* первое заполнение */
 .setup{position:absolute;inset:0;z-index:59;display:flex;flex-direction:column;padding:calc(var(--sat) + 4px) 22px calc(var(--sab) + 4px);overflow:auto;scrollbar-width:none;
   background:radial-gradient(520px 380px at 50% 6%,rgba(78,125,255,.55),transparent 70%),radial-gradient(420px 420px at 100% 70%,rgba(170,150,255,.45),transparent 70%),#E9EDFB}
